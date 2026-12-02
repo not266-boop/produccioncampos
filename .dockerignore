@@ -1,0 +1,6 @@
+target/
+*.db
+.git
+.idea
+.vscode
+*.postman_collection.json

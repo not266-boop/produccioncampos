@@ -1,5 +1,6 @@
 package com.chuamany.produccioncampos.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +30,24 @@ public class DataInitializer {
 				user.setPassword(encoder.encode("user123"));
 				user.setRol("ROLE_USER");
 				repo.save(user);
+			}
+		};
+	}
+
+	// Produccion: crea el administrador inicial con credenciales de variables de entorno
+	// (ADMIN_USERNAME / ADMIN_PASSWORD); no hay contrasenas en el codigo
+	@Bean
+	@ConditionalOnProperty(name = "app.admin.username")
+	public CommandLineRunner crearAdministrador(UsuarioRepository repo, PasswordEncoder encoder,
+			@Value("${app.admin.username}") String username,
+			@Value("${app.admin.password}") String password) {
+		return args -> {
+			if (repo.findByUsername(username).isEmpty()) {
+				Usuario admin = new Usuario();
+				admin.setUsername(username);
+				admin.setPassword(encoder.encode(password));
+				admin.setRol("ROLE_ADMIN");
+				repo.save(admin);
 			}
 		};
 	}
