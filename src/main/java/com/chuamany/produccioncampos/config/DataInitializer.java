@@ -34,7 +34,7 @@ public class DataInitializer {
 		};
 	}
 
-	// Produccion: crea el administrador inicial con credenciales de variables de entorno
+	// Produccion: crea o actualiza el administrador con credenciales de variables de entorno
 	// (ADMIN_USERNAME / ADMIN_PASSWORD); no hay contrasenas en el codigo
 	@Bean
 	@ConditionalOnProperty(name = "app.admin.username")
@@ -42,13 +42,12 @@ public class DataInitializer {
 			@Value("${app.admin.username}") String username,
 			@Value("${app.admin.password}") String password) {
 		return args -> {
-			if (repo.findByUsername(username).isEmpty()) {
-				Usuario admin = new Usuario();
-				admin.setUsername(username);
-				admin.setPassword(encoder.encode(password));
-				admin.setRol("ROLE_ADMIN");
-				repo.save(admin);
-			}
+			// Si no existe lo crea; si existe, sincroniza la clave con ADMIN_PASSWORD
+			Usuario admin = repo.findByUsername(username).orElseGet(Usuario::new);
+			admin.setUsername(username);
+			admin.setPassword(encoder.encode(password));
+			admin.setRol("ROLE_ADMIN");
+			repo.save(admin);
 		};
 	}
 
